@@ -1,0 +1,82 @@
+import type { Language } from './index';
+
+// Local display names only. Brand and catalog number identify the original color.
+const shades:Record<string,string>={
+  'Medium':'средний','Dark':'тёмный','Light':'светлый','Medium Light':'средне-светлый',
+  'Very Dark':'очень тёмный','Very Light':'очень светлый','Pale':'бледный','Ultra Light':'сверхсветлый',
+  'Medium Dark':'средне-тёмный','Bright':'яркий','Ultra Very Dark':'самый тёмный',
+  'Ultra Very Light':'самый светлый','Ultra Dark':'сверхтёмный','Ultra Pale':'очень бледный',
+  'Medium Very Dark':'насыщенный тёмный','Pale Light':'бледно-светлый','Bright Medium':'умеренно яркий',
+  'Deep':'глубокий','Medium Very Light':'мягкий светлый','Bright Dark':'яркий тёмный',
+  'Bright Light':'яркий светлый','Very':'насыщенный',
+};
+const names:Record<string,string>={
+  'Alizarin':'Ализариновый','Amberglow':'Янтарное сияние','Amethyst':'Аметистовый',
+  'Antique':'Антик','Antique Blue':'Старинный синий','Antique Gold':'Античное золото',
+  'Antique Mauve':'Старинный розовато-лиловый','Antique Rose':'Старинная роза','Antique Violet':'Старинный фиолетовый',
+  'Apple Blossom':'Яблоневый цвет','Apple Green':'Яблочно-зелёный','Apricot':'Абрикосовый',
+  'Aquamarine':'Аквамарин','Ash Gray':'Пепельно-серый','Autumn Gold':'Осеннее золото',
+  'Avocado':'Авокадо','Avocado Green':'Зелёный авокадо','Avocado Green Black':'Чёрно-зелёный авокадо',
+  'Baby Blue':'Нежно-голубой','Baby Pink':'Нежно-розовый','Bark':'Древесная кора',
+  'Beauty Rose':'Ярко-розовый','Beaver Gray':'Бобровый серый','Beige Brown':'Бежево-коричневый',
+  'Beige Gray':'Бежево-серый','Black':'Чёрный','Black Brown':'Чёрно-коричневый',
+  'Blaze':'Огненный','Blossom Pink':'Цветочно-розовый','Blue':'Синий','Blue Gray':'Сине-серый',
+  'Blue Green':'Сине-зелёный','Blue Mist':'Голубая дымка','Blue Violet':'Сине-фиолетовый',
+  'Blueberry':'Черничный','Blush':'Румянец','Brass':'Латунный','Brick':'Кирпичный',
+  'Bright Red':'Ярко-красный','Brown':'Коричневый','Brown Gray':'Коричнево-серый',
+  'Burgundy':'Бордовый','Burnt Orange':'Жжёный оранжевый','Canary':'Канареечный',
+  'Canary Yellow':'Канареечно-жёлтый','Carmine Red':'Карминно-красный','Carmine Rose':'Карминно-розовый',
+  'Carnation':'Гвоздичный','Celadon Green':'Селадоновый','Charcoal Gray':'Угольно-серый',
+  'Chartreuse':'Шартрез','Cherry Red':'Вишнёво-красный','Chicory':'Цикорий','China Rose':'Китайская роза',
+  'Christmas Red':'Рождественский красный','Cinnamon':'Коричный','Citrus':'Цитрусовый',
+  'Cocoa':'Какао','Coffee':'Кофейный','Coffee Brown':'Кофейно-коричневый','Copen Blue':'Копенгагенский синий',
+  'Copper':'Медный','Coral':'Коралловый','Coral Red':'Кораллово-красный','Cornflower Blue':'Васильковый',
+  'Cranberry':'Клюквенный','Cream':'Кремовый','Crimson Red':'Малиново-красный','Cyclamen Pink':'Розовый цикламен',
+  'Delft Blue':'Делфтский синий','Denim':'Джинсовый','Desert':'Пустынный','Desert Sand':'Песок пустыни',
+  'Drab Brown':'Тускло-коричневый','Driftwood':'Выбеленное дерево','Dusty Rose':'Пыльная роза',
+  'Ecru':'Экрю','Eggplant':'Баклажановый','Electric Blue':'Синий электрик','Emerald':'Изумрудный',
+  'Emerald Green':'Изумрудно-зелёный','Fawn':'Палевый','Fern Green':'Зелёный папоротник',
+  'Flesh':'Телесный','Forest':'Лесной','Forest Green':'Лесной зелёный','Fudge':'Шоколадная помадка',
+  'Fuschia':'Фуксия','Garnet':'Гранатовый','Geranium':'Герань','Glacier Blue':'Ледниковый голубой',
+  'Golden Brown':'Золотисто-коричневый','Golden Olive':'Золотисто-оливковый','Golden Yellow':'Золотисто-жёлтый',
+  'Grape':'Виноградный','Grass Green':'Травянисто-зелёный','Gray':'Серый','Gray Green':'Серо-зелёный',
+  'Green':'Зелёный','Green Gray':'Зеленовато-серый','Harvest':'Золотая жатва','Hazelnut Brown':'Лесной орех',
+  'Hunter Green':'Охотничий зелёный','Ice Blue':'Ледяной голубой','Indigo':'Индиго','Jade':'Нефритовый',
+  'Jade Green':'Нефритово-зелёный','Jonquil':'Нарциссовый','Juniper':'Можжевеловый','Kelly Green':'Ярко-зелёный',
+  'Khaki Green':'Зелёный хаки','Larkspur':'Дельфиниум','Laurel Green':'Лаврово-зелёный',
+  'Lavender':'Лавандовый','Lavender Blue':'Лавандово-синий','Lemon':'Лимонный','Lilac':'Сиреневый',
+  'Linen':'Льняной','Loden Green':'Лоденовый зелёный','Magenta':'Пурпурный','Mahogany':'Красное дерево',
+  'Mauve':'Розовато-лиловый','Melon':'Дынный','Mint Green':'Мятно-зелёный','Misty Green':'Дымчато-зелёный',
+  'Mocha':'Мокко','Mocha Beige':'Бежевый мокко','Mocha Brown':'Коричневый мокко','Moss Green':'Зелёный мох',
+  'Mustard':'Горчичный','Navy Blue':'Тёмно-синий','Nelke Dunkel':'Тёмная гвоздика','Nile Green':'Зелёный Нил',
+  'Nutmeg':'Мускатный орех','Ocean Blue':'Океанический синий','Off White':'Молочно-белый',
+  'Old Gold':'Старое золото','Olive Green':'Оливково-зелёный','Orange Spice':'Пряный оранжевый',
+  'Orange-Red':'Оранжево-красный','Orchid':'Орхидея','Parrot Green':'Попугайно-зелёный',
+  'Peach':'Персиковый','Peacock Blue':'Павлиний синий','Pearl':'Жемчужный','Pearl Gray':'Жемчужно-серый',
+  'Peony':'Пионовый','Pewter':'Оловянный','Pewter Gray':'Оловянно-серый','Pine':'Сосновый',
+  'Pine Green':'Сосново-зелёный','Pink':'Розовый','Pistachio Green':'Фисташковый','Plum':'Сливовый',
+  'Pumpkin':'Тыквенный','Raspberry':'Малиновый','Red':'Красный','Red-Copper':'Красно-медный',
+  'Rose':'Цвет розы','Rose Gray':'Розовато-серый','Rose Wine':'Розовое вино','Rosewood':'Палисандр',
+  'Royal Blue':'Королевский синий','Saffron':'Шафрановый','Salmon':'Лососёвый','Sand Stone':'Песчаник',
+  'Sapphire':'Сапфировый','Sea Blue':'Морской синий','Sea Green':'Морской зелёный','Shell Gray':'Серый перламутр',
+  'Shell Pink':'Розовый перламутр','Shrimp':'Креветочный','Sierra':'Сиенский','Sky Blue':'Небесно-голубой',
+  'Slate Blue':'Сланцево-синий','Snow White':'Белоснежный','Soft Carnation':'Нежная гвоздика',
+  'Spice':'Пряный','Sportsman Flesh':'Загорелый телесный','Spring Green':'Весенний зелёный',
+  'Spruce':'Еловый','Steel Gray':'Стальной серый','Stone Gray':'Каменно-серый','Stormy Blue':'Грозовой синий',
+  'Straw':'Соломенный','Surf Blue':'Морской прибой','Tan':'Жёлто-коричневый','Tangerine':'Мандариновый',
+  'Tawny':'Рыжевато-коричневый','Tawnyu':'Рыжевато-коричневый','Teal Green':'Сине-зелёный чирок',
+  'Tender Green':'Нежно-зелёный','Terra Cotta':'Терракотовый','Thistle':'Чертополох','Tin':'Олово',
+  'Toast':'Поджаристый','Topaz':'Топазовый','Turf':'Дёрн','Turf Green':'Зелёный дёрн',
+  'Turquoise':'Бирюзовый','Violet':'Фиолетовый','Wedgewood':'Веджвудский синий','Wheat':'Пшеничный',
+  'White':'Белый','White Lavender':'Бело-лавандовый','White Tin':'Белое олово','White Violet':'Бело-фиолетовый',
+  'Wineberry':'Винная ягода','Winter White':'Зимний белый','Yellow':'Жёлтый','Yellow Beige':'Жёлто-бежевый',
+  'Yellow Green':'Жёлто-зелёный','Yellow Plum':'Жёлтая слива','Unknown':'Неизвестный цвет',
+};
+
+export function colorName(name:string,language:Language):string {
+  if(language==='en')return name;
+  if(names[name])return names[name];
+  const base=name.replace(/( (Medium|Light|Very|Dark|Ultra|Pale|Deep|Bright))+$/,'');
+  const shade=shades[name.slice(base.length+1)];
+  return names[base]&&shade?names[base]+', '+shade:name;
+}

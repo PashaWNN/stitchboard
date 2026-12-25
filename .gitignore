@@ -1,0 +1,10 @@
+node_modules/
+dist/
+tests/.core.test.mjs
+*.tsbuildinfo
+.DS_Store
+tmp/
+*.stitchproj
+.env
+.env.*
+*.log
